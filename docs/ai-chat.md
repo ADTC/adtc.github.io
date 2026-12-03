@@ -28,7 +28,7 @@ The résumé text is built from `src/data/resume.json` and `src/site.ts` when th
 
 ## Work requests
 
-Each offer page has a form that posts JSON to `https://adtc-resume-chat.vercel.app/api/request`. The function checks the body and sends one email through [Resend](https://resend.com). It does not store the request. The visitor's address is the Reply-To, so a reply from the inbox goes back to them.
+Each offer page has a form that posts JSON to `https://adtc-resume-chat.vercel.app/api/request`. The function checks the body and sends one email through [Resend](https://resend.com). It does not store the request. The name entered on the form is the display name for both From and Reply-To. From still uses the configured sender address, and Reply-To uses the visitor's address, so a reply from the inbox goes back to them.
 
 The message includes their name, email, the offer, the published range, the optional low/middle/high choice (or "not specified"), their note, and the page URL. A priced offer can omit the note and the budget choice. The open offer requires a note and has no budget choice. A filled honeypot field returns success and sends nothing.
 

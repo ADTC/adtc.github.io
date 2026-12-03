@@ -10,12 +10,13 @@ export type Offer = {
   summary: string;
   details: string[];
   price: OfferPrice | null;
+  featured?: boolean;
 };
 
 export const budgetBands = [
-  { value: "low", label: "Closer to the low end" },
-  { value: "mid", label: "Somewhere in the middle" },
-  { value: "high", label: "Closer to the high end" },
+  { value: "low", label: "Low" },
+  { value: "mid", label: "Middle" },
+  { value: "high", label: "High" },
 ] as const;
 
 export type BudgetBand = (typeof budgetBands)[number]["value"];
@@ -44,12 +45,13 @@ export const offers = [
       "An audit, fixes to reach a target Lighthouse and Core Web Vitals score, and a before-and-after report for a Next.js, Astro or Shopify site.",
     details: [],
     price: { low: 2500, high: 5000, note: "per site" },
+    featured: true,
   },
   {
     slug: "ai-connector",
     title: "AI connector build",
     summary:
-      "Adding an MCP server or ChatGPT/Claude app connector to an existing SaaS product, with OAuth account linking, like the Elvoro project.",
+      "Adding an MCP server or ChatGPT/Claude app connector to an existing SaaS product, with OAuth account linking.",
     details: [],
     price: { low: 6000, high: 12000 },
   },
@@ -67,12 +69,13 @@ export const offers = [
     summary: "Moving to Online Store 2.0 with speed fixes and app cleanup, building on my Shopify Expert background.",
     details: [],
     price: { low: 4000, high: 10000 },
+    featured: true,
   },
   {
     slug: "aws-tune-up",
     title: "AWS cost and reliability tune-up",
     summary:
-      "Spot or Graviton instances, autoscaling, Terraform for the existing setup, and CloudWatch alerts. The fee is fixed, with savings shown in the report.",
+      "Spot or Graviton instances, autoscaling, Terraform for the existing setup, and CloudWatch alerts, with savings shown in the report.",
     details: [],
     price: { low: 4000, high: 8000, note: "or a share of the first year's savings" },
   },

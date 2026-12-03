@@ -712,7 +712,7 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  padding: 0.35rem 0.5rem 0.35rem 0.8rem;
+  padding: 0.35rem 0.8rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   color: var(--text);
@@ -722,6 +722,10 @@ svg {
   transition:
     border-color 0.15s ease,
     color 0.15s ease;
+}
+
+.links a:has(svg) {
+  padding-right: 0.5rem;
 }
 
 .links a:hover {
@@ -1193,81 +1197,63 @@ a.work-nav:hover,
   margin-top: 1.15rem;
 }
 
-.offer-links p {
+.offer-teaser p:first-child {
   max-width: 68ch;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
 }
 
-.offer-links ul,
-.offer-cards {
-  border-top: 1px solid var(--line);
-}
-
-.offer-cards {
-  margin-top: 2.5rem;
-}
-
-.offer-links a,
-.offer-card {
-  display: block;
-  padding-block: 0.9rem;
-  border-bottom: 1px solid var(--line);
-  text-decoration: none;
-}
-
-.offer-links a {
+.offer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.25rem 1.5rem;
-  align-items: baseline;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  margin-top: 2rem;
 }
 
-.offer-link-title {
-  min-width: 0;
-  color: var(--text);
+.offer-teaser .offer-grid {
+  margin-top: 0;
+}
+
+.offer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 1.15rem 1.2rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.offer-card:hover {
+  border-color: var(--accent);
+}
+
+.offer-card :is(h2, h3) {
+  color: var(--accent-strong);
+  font-size: 1.2rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-.offer-link-price,
 .offer-card-price {
   color: var(--text);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 
-.offer-link-price {
-  color: var(--text-muted);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.offer-card h2 {
-  font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.offer-card:hover h2,
-.offer-links a:hover .offer-link-title {
-  color: var(--accent-strong);
-}
-
-.offer-card-price {
+.offer-card p:last-child {
   margin-top: 0.35rem;
 }
 
-.offer-card p:last-child {
-  max-width: 68ch;
-  margin-top: 0.5rem;
+.offer-more {
+  margin-top: 1.25rem;
 }
 
-@media (max-width: 24rem) {
-  .offer-links a {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .offer-link-price {
-    white-space: normal;
+@media (min-width: 40rem) {
+  .offer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1308,6 +1294,29 @@ a.work-nav:hover,
   color: var(--text);
   font-size: 0.8125rem;
   font-weight: 600;
+}
+
+.request-bands legend {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.request-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.request-clear:hover {
+  color: var(--accent-strong);
 }
 
 .request-optional {
@@ -1357,18 +1366,20 @@ a.work-nav:hover,
 }
 
 .request-band-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
 .request-band {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem 0.9rem;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.7rem 0.5rem;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 0.85rem;
   cursor: pointer;
 }
 

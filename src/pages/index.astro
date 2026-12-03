@@ -9,7 +9,7 @@ import Inline from "../components/Inline.astro";
 import Projects from "../components/Projects.astro";
 import Section from "../components/Section.astro";
 import Skills from "../components/Skills.astro";
-import { formatPriceRange, offers } from "../data/offers";
+import { formatPrice, offers } from "../data/offers";
 import data from "../data/resume.json";
 import Base from "../layouts/Base.astro";
 import type { Resume } from "../lib/resume-types";
@@ -118,6 +118,9 @@ const jsonLd = {
               </li>
             ))
           }
+          <li>
+            <a href="/work">Work</a>
+          </li>
         </ul>
       </header>
       <nav class="toc" aria-label="Sections">
@@ -147,20 +150,24 @@ const jsonLd = {
       </Section>
 
       <Section id="work" title="Work">
-        <div class="offer-links">
+        <div class="offer-teaser">
           <p>Fixed-price engagements you can request.</p>
-          <ul>
+          <ul class="offer-grid">
             {
-              offers.map((offer) => (
-                <li>
-                  <a href={`/work/${offer.slug}`}>
-                    <span class="offer-link-title">{offer.title}</span>
-                    {offer.price && <span class="offer-link-price">{formatPriceRange(offer.price)}</span>}
-                  </a>
-                </li>
-              ))
+              offers
+                .filter((offer) => offer.featured)
+                .map((offer) => (
+                  <li>
+                    <a class="offer-card" href={`/work/${offer.slug}`}>
+                      <h3>{offer.title}</h3>
+                      {offer.price && <p class="offer-card-price">{formatPrice(offer.price)}</p>}
+                      <p>{offer.summary}</p>
+                    </a>
+                  </li>
+                ))
             }
           </ul>
+          <p class="offer-more"><a href="/work">All fixed-price work</a></p>
         </div>
       </Section>
 

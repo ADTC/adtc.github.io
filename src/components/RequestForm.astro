@@ -59,7 +59,10 @@ const noteRequired = offer.price === null;
             {offer.price && (
               <fieldset class="request-bands">
                 <legend>
-                  Where this sits in the range <span class="request-optional">(optional)</span>
+                  <span>
+                    Where this sits in the range <span class="request-optional">(optional)</span>
+                  </span>
+                  <button type="button" class="request-clear" hidden>Clear</button>
                 </legend>
                 <p class="request-range">{formatPrice(offer.price)}</p>
                 <div class="request-band-list">
@@ -114,6 +117,17 @@ const noteRequired = offer.price === null;
     const status = form.parentElement!.querySelector<HTMLElement>(".request-status")!;
     const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
     const submitLabel = submit.textContent;
+    const clear = form.querySelector<HTMLButtonElement>(".request-clear");
+    const bands = form.querySelectorAll<HTMLInputElement>('input[name="budget"]');
+
+    const updateClear = () => {
+      if (clear) clear.hidden = ![...bands].some((band) => band.checked);
+    };
+    clear?.addEventListener("click", () => {
+      for (const band of bands) band.checked = false;
+      updateClear();
+    });
+    for (const band of bands) band.addEventListener("change", updateClear);
 
     const show = (kind: "ok" | "error", node: Node) => {
       status.hidden = false;

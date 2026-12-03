@@ -59,6 +59,19 @@ const parseSubmission = (body: string): Submission | "honeypot" | undefined => {
   return { offer, name: trimmedName, email: trimmedEmail, note: trimmedNote, budget };
 };
 
+// Keeps a display name from breaking the mailbox syntax.
+const mailbox = (name: string, address: string) => {
+  const clean = name.replace(/[\r\n<>]/g, "").replace(/\s+/g, " ").trim();
+  if (!clean) return address;
+  const display = /[",\\]/.test(clean) ? `"${clean.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"` : clean;
+  return `${display} <${address}>`;
+};
+
+const senderAddress = (from: string) => {
+  const wrapped = from.match(/<([^<>]+)>\s*$/);
+  return (wrapped ? wrapped[1] : from).trim();
+};
+
 const message = (submission: Submission) => {
   const { offer, name, email, note, budget } = submission;
   return [
@@ -125,9 +138,9 @@ export default {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from,
+          from: mailbox(submission.name, senderAddress(from)),
           to: inbox,
-          reply_to: submission.email,
+          reply_to: mailbox(submission.name, submission.email),
           subject: submission.offer.title,
           text: message(submission),
         }),
