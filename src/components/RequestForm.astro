@@ -1,0 +1,193 @@
+---
+import { budgetBands, formatPrice, type Offer } from "../data/offers";
+import data from "../data/resume.json";
+import { site } from "../site";
+
+interface Props {
+  offer: Offer;
+}
+
+const { offer } = Astro.props;
+const api: string = import.meta.env.PUBLIC_REQUEST_API ?? site.requestApi;
+const linkedIn = data.links.find((link) => link.label === "LinkedIn")?.url;
+const noteRequired = offer.price === null;
+---
+
+<section class="request" aria-labelledby="request-title">
+  <h2 id="request-title" class="request-title">Request this</h2>
+  {
+    api ? (
+      <>
+        <p class="request-lead">This sends a request. I'll reply with next steps.</p>
+        <form class="request-form" method="post" action={api} data-api={api} data-linkedin={linkedIn ?? ""}>
+          <input type="hidden" name="slug" value={offer.slug} />
+          <div class="request-fields">
+            <div class="request-field">
+              <label for="request-name">Name</label>
+              <input id="request-name" name="name" type="text" autocomplete="name" maxlength="100" required />
+            </div>
+            <div class="request-field">
+              <label for="request-email">Email</label>
+              <input
+                id="request-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                inputmode="email"
+                maxlength="200"
+                required
+              />
+            </div>
+            <div class="request-field">
+              <label for="request-note">
+                {noteRequired ? "What you need" : "Note"}
+                {!noteRequired && <span class="request-optional"> (optional)</span>}
+              </label>
+              <textarea
+                id="request-note"
+                name="note"
+                rows="5"
+                maxlength="2000"
+                required={noteRequired}
+                placeholder={
+                  noteRequired
+                    ? "What you need, and a budget if you already have one"
+                    : "Anything that would help me place this in the range"
+                }
+              />
+            </div>
+            {offer.price && (
+              <fieldset class="request-bands">
+                <legend>
+                  Where this sits in the range <span class="request-optional">(optional)</span>
+                </legend>
+                <p class="request-range">{formatPrice(offer.price)}</p>
+                <div class="request-band-list">
+                  {budgetBands.map((band) => (
+                    <label class="request-band">
+                      <input type="radio" name="budget" value={band.value} />
+                      {band.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+          </div>
+          <div class="visually-hidden" aria-hidden="true">
+            <label for="request-company">Company</label>
+            <input id="request-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <button type="submit" class="request-submit">Send request</button>
+        </form>
+        <p class="request-status" role="status" hidden></p>
+        <noscript>
+          <p class="request-fallback">
+            This form needs JavaScript.
+            {linkedIn && (
+              <>
+                {" "}
+                You can reach me on <a href={linkedIn} rel="me">LinkedIn</a>.
+              </>
+            )}
+          </p>
+        </noscript>
+      </>
+    ) : (
+      <p class="request-fallback">
+        {linkedIn ? (
+          <>
+            To request this, reach me on <a href={linkedIn} rel="me">LinkedIn</a>.
+          </>
+        ) : (
+          "The request form isn't available right now."
+        )}
+      </p>
+    )
+  }
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>(".request-form");
+  if (form) {
+    const api = form.dataset.api!;
+    const linkedIn = form.dataset.linkedin ?? "";
+    const status = form.parentElement!.querySelector<HTMLElement>(".request-status")!;
+    const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
+    const submitLabel = submit.textContent;
+
+    const show = (kind: "ok" | "error", node: Node) => {
+      status.hidden = false;
+      status.dataset.state = kind;
+      status.replaceChildren(node);
+      status.scrollIntoView({ block: "nearest" });
+      if (kind === "ok") {
+        form.hidden = true;
+        form.parentElement?.querySelector<HTMLElement>(".request-lead")?.setAttribute("hidden", "");
+      }
+    };
+
+    const failure = (wait: boolean) => {
+      if (wait) {
+        show(
+          "error",
+          document.createTextNode("That's a lot of requests at once. Please wait a few minutes and try again."),
+        );
+        return;
+      }
+      const message = document.createElement("span");
+      if (linkedIn) {
+        message.append("The request didn't send. You can reach me on ");
+        const link = document.createElement("a");
+        link.href = linkedIn;
+        link.rel = "me";
+        link.textContent = "LinkedIn";
+        message.append(link, ".");
+      } else {
+        message.append("The request didn't send. Please try again in a few minutes.");
+      }
+      show("error", message);
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled = true;
+      submit.textContent = "Sending…";
+      const data = new FormData(form);
+      const payload: Record<string, string> = {
+        slug: String(data.get("slug") ?? ""),
+        name: String(data.get("name") ?? "").trim(),
+        email: String(data.get("email") ?? "").trim(),
+        note: String(data.get("note") ?? "").trim(),
+        company: String(data.get("company") ?? ""),
+      };
+      const budget = data.get("budget");
+      if (typeof budget === "string" && budget !== "") payload.budget = budget;
+
+      try {
+        const response = await fetch(api, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        let body: { ok?: boolean } | undefined;
+        try {
+          body = await response.json();
+        } catch {
+          body = undefined;
+        }
+        if (response.status === 429) failure(true);
+        else if (response.ok && body?.ok)
+          show("ok", document.createTextNode("Request sent. I'll reply with next steps."));
+        else failure(false);
+      } catch {
+        failure(false);
+      }
+
+      if (!form.hidden) {
+        submit.disabled = false;
+        submit.textContent = submitLabel;
+      }
+    });
+  }
+</script>

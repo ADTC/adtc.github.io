@@ -10,9 +10,10 @@ interface Props {
   description: string;
   jsonLd?: Record<string, unknown>;
   noindex?: boolean;
+  ogType?: string;
 }
 
-const { title, description, jsonLd, noindex = false } = Astro.props;
+const { title, description, jsonLd, noindex = false, ogType = "profile" } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -29,7 +30,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="theme-color" content="#10141a" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={data.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

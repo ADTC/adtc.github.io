@@ -1,0 +1,38 @@
+---
+import data from "../data/resume.json";
+import Base from "./Base.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description, jsonLd } = Astro.props;
+const onIndex = Astro.url.pathname.replace(/\/$/, "") === "/work";
+---
+
+<Base title={title} description={description} jsonLd={jsonLd} ogType="website">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="work">
+    <header class="work-bar">
+      <div class="work-bar-inner">
+        <a class="work-home" href="/">{data.name}</a>
+        {
+          onIndex ? (
+            <span class="work-nav" aria-current="page">
+              Work
+            </span>
+          ) : (
+            <a class="work-nav" href="/work">
+              Work
+            </a>
+          )
+        }
+      </div>
+    </header>
+    <main id="content" class="work-main">
+      <slot />
+    </main>
+  </div>
+</Base>

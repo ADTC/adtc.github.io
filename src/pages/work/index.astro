@@ -1,0 +1,26 @@
+---
+import { formatPrice, offers } from "../../data/offers";
+import data from "../../data/resume.json";
+import Work from "../../layouts/Work.astro";
+
+const title = `Fixed-price work · ${data.name}`;
+const description = "Fixed-price engagements. Open an offer to send a request.";
+---
+
+<Work title={title} description={description}>
+  <h1 class="work-title">Fixed-price work</h1>
+  <p class="work-intro">Open an offer and send a request. I'll reply with next steps. Payment happens later, off this site.</p>
+  <ul class="offer-cards">
+    {
+      offers.map((offer) => (
+        <li>
+          <a class="offer-card" href={`/work/${offer.slug}`}>
+            <h2>{offer.title}</h2>
+            {offer.price && <p class="offer-card-price">{formatPrice(offer.price)}</p>}
+            <p>{offer.summary}</p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Work>

@@ -1,0 +1,57 @@
+---
+import RequestForm from "../../components/RequestForm.astro";
+import { offers, formatPrice, type Offer } from "../../data/offers";
+import data from "../../data/resume.json";
+import Work from "../../layouts/Work.astro";
+
+export function getStaticPaths() {
+  return offers.map((offer) => ({
+    params: { slug: offer.slug },
+    props: { offer },
+  }));
+}
+
+interface Props {
+  offer: Offer;
+}
+
+const { offer } = Astro.props;
+const title = `${offer.title} · ${data.name}`;
+const pageUrl = new URL(`/work/${offer.slug}`, Astro.site).href;
+const jsonLd = offer.price
+  ? {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: offer.title,
+      description: offer.summary,
+      url: pageUrl,
+      provider: {
+        "@type": "Person",
+        name: data.name,
+        url: new URL("/", Astro.site).href,
+      },
+      offers: {
+        "@type": "AggregateOffer",
+        lowPrice: offer.price.low,
+        highPrice: offer.price.high,
+        priceCurrency: "USD",
+      },
+    }
+  : undefined;
+---
+
+<Work title={title} description={offer.summary} jsonLd={jsonLd}>
+  <h1 class="work-title">{offer.title}</h1>
+  {offer.price && <p class="work-price">{formatPrice(offer.price)}</p>}
+  <p class="work-summary">{offer.summary}</p>
+  {
+    offer.details.length > 0 && (
+      <div class="work-details">
+        {offer.details.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    )
+  }
+  <RequestForm offer={offer} />
+</Work>

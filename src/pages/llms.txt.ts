@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { formatPrice, offers } from "../data/offers";
 import data from "../data/resume.json";
 import type { Period, Resume } from "../lib/resume-types";
 import { site as profile } from "../site";
@@ -45,6 +46,14 @@ export const GET: APIRoute = ({ site }) => {
     "## Resume",
     "",
     `- [Full resume](${new URL("/", site)}): experience, projects, skills, education and certifications`,
+    "",
+    "## Fixed-price work",
+    "",
+    `- [Fixed-price work](${new URL("/work", site)}): fixed-price engagements, each with a request form`,
+    ...offers.map((offer) => {
+      const price = offer.price ? ` Price: ${formatPrice(offer.price)}.` : "";
+      return `- [${offer.title}](${new URL(`/work/${offer.slug}`, site)}): ${offer.summary}${price}`;
+    }),
     "",
     "## Profiles",
     "",

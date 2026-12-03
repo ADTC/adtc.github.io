@@ -17,11 +17,32 @@ The résumé text is built from `src/data/resume.json` and `src/site.ts` when th
 | Path | Purpose |
 | --- | --- |
 | `src/components/Ask.astro` | Chat section markup and browser script |
+| `src/components/RequestForm.astro` | Work-request form markup and browser script |
+| `src/data/offers.ts` | Fixed-price offers, prices and budget labels |
 | `src/styles/global.css` (the `Ask` block) | Chat section styles |
-| `src/site.ts` (`chatApi`) | URL of the chat endpoint |
+| `src/site.ts` (`chatApi`, `requestApi`) | URLs of the chat and request endpoints |
 | `chat-api/api/chat.ts` | The Vercel Function: request checks, model call and streaming |
-| `chat-api/lib/instructions.ts` | The assistant's rules and the résumé text given to the model |
+| `chat-api/api/request.ts` | The Vercel Function: request checks and the email to the inbox |
+| `chat-api/lib/instructions.ts` | The assistant's rules, the résumé text and the offers given to the model |
 | `chat-api/package.json` | The function's own dependencies and type-check script |
+
+## Work requests
+
+Each offer page has a form that posts JSON to `https://adtc-resume-chat.vercel.app/api/request`. The function checks the body and sends one email through [Resend](https://resend.com). It does not store the request. The visitor's address is the Reply-To, so a reply from the inbox goes back to them.
+
+The message includes their name, email, the offer, the published range, the optional low/middle/high choice (or "not specified"), their note, and the page URL. A priced offer can omit the note and the budget choice. The open offer requires a note and has no budget choice. A filled honeypot field returns success and sends nothing.
+
+`adtc.github.io` cannot be a sending domain. Until another domain is verified in Resend, `REQUEST_FROM` stays `onboarding@resend.dev`, and Resend delivers that sender only to the address on the Resend account.
+
+Environment variables on `adtc-resume-chat`, production:
+
+| Setting | Purpose |
+| --- | --- |
+| `RESEND_API_KEY` | Resend API key. The function refuses to send when this is missing. |
+| `REQUEST_INBOX` | Address that receives the request. |
+| `REQUEST_FROM` | Sender. Defaults to `onboarding@resend.dev` when unset. |
+
+These values stay in Vercel, not in the repo. The site calls `requestApi` in `src/site.ts`, or `PUBLIC_REQUEST_API` at build time. An empty `PUBLIC_REQUEST_API` hides the form and shows the LinkedIn link.
 
 ## What's set up in Vercel
 
@@ -43,6 +64,18 @@ vercel firewall rules add "Rate limit chat API" \
 vercel firewall publish --project adtc-resume-chat --scope adtcs-projects --yes
 ```
 
+Hobby allows one rate-limit rule, so the chat rule was widened to every `POST` under `/api/` instead of adding a second rule. `pre` is the "starts with" operator. That edit is published.
+
+```sh
+vercel firewall rules edit "Rate limit chat API" \
+  --name "Rate limit API" \
+  --description "Max 20 POST requests per IP per 10 minutes" \
+  --condition '{"type":"path","op":"pre","value":"/api/"}' \
+  --condition '{"type":"method","op":"eq","value":"POST"}' \
+  --project adtc-resume-chat --scope adtcs-projects --yes
+vercel firewall publish --project adtc-resume-chat --scope adtcs-projects --yes
+```
+
 As a result:
 
 - The project builds only `chat-api/`, with no framework preset, on Node.js 24.
@@ -53,7 +86,7 @@ As a result:
 
 Three default settings matter and were left on:
 
-- **Include files outside the root directory.** The function needs it to read `src/data/resume.json` and `src/site.ts`.
+- **Include files outside the root directory.** The function needs it to read `src/data/resume.json`, `src/data/offers.ts` and `src/site.ts`.
 - **Deployment protection.** Preview and per-deployment URLs need a Vercel login, while the production domain `adtc-resume-chat.vercel.app` stays public, which the site needs.
 - **Fluid compute in `iad1`** (Washington, D.C.).
 
@@ -86,7 +119,7 @@ This should print a short answer. If you get `{"error":"unavailable"}`, see [Tro
 - **Cost per question:** Gemini 2.5 Flash-Lite costs $0.10 per million input tokens and $0.40 per million output tokens. A question sends the rules and résumé (about 6,500 tokens) and gets a few hundred tokens back, so it costs roughly $0.0008. That's about 6,000 questions a month. Follow-up questions cost more, because the conversation so far is sent again.
 - **When the credit runs out**, the chat says the assistant isn't available until the credit refreshes. Nothing is charged.
 - **Vercel Hobby** includes 1,000,000 function invocations, 4 hours of active CPU and 360 GB-hours of memory a month, far more than this uses.
-- **Firewall:** Hobby allows one rate-limit rule per project (this one), with 1,000,000 allowed requests a month.
+- **Firewall:** Hobby allows one rate-limit rule per project. It covers every `POST` under `/api/`, so chat and work requests share 20 requests per IP per 10 minutes. The allowance is 1,000,000 requests a month.
 
 Spending shows in the dashboard under **AI Gateway** for ADTC's projects.
 
@@ -94,7 +127,7 @@ Spending shows in the dashboard under **AI Gateway** for ADTC's projects.
 
 - **Origin check:** the function only answers requests whose `Origin` header is in `ALLOWED_ORIGINS`. This stops other websites from using it through their visitors' browsers. Scripts can fake the header, so it isn't the main defense.
 - **Size limits:** questions can be up to 500 characters, a request can carry up to 11 messages (the new question plus five earlier exchanges), and answers stop at 600 tokens. The page applies the same limits.
-- **Rate limit:** the firewall rule lets each IP address send 20 chat requests per 10 minutes. Extra requests get HTTP 429, which the chat shows as "please wait".
+- **Rate limit:** the firewall rule lets each IP address send 20 `POST` requests per 10 minutes to `/api/`, shared by the chat and the work-request form. Extra requests get HTTP 429. The chat asks the visitor to wait, and so does the form.
 - **Hard cap:** without purchased credits, the worst case is that the assistant stops answering until the credit refreshes.
 
 ## Privacy
@@ -102,7 +135,8 @@ Spending shows in the dashboard under **AI Gateway** for ADTC's projects.
 - Visitors' questions go from the function to AI Gateway and then to Google. Vercel says AI Gateway neither trains on nor keeps prompts, and AI Gateway's model catalog marks Gemini 2.5 Flash-Lite as not training on prompts with any of its providers.
 - The function doesn't store conversations. Vercel's runtime logs record each request and AI Gateway's error messages, but not the questions.
 - The page keeps the current conversation in the browser's session storage, so reloading the tab shows it again. Suggested questions that were already asked stay hidden. **New chat** or closing the tab clears the conversation and brings all the suggestions back.
-- The model only sees the public résumé. Its rules tell it never to guess contact details, and the résumé has none.
+- The model only sees the public résumé and the fixed-price offers. Its rules tell it never to guess contact details, and the résumé has none.
+- A work request is sent to Resend and then to the inbox. The function doesn't store it. Runtime logs record a failure status, not the name, address or note. Resend keeps the message it sends.
 
 ## Local development
 
@@ -114,10 +148,10 @@ To work on the function itself, run these from the repo root:
 (cd chat-api && npm install)
 vercel link --project adtc-resume-chat --scope adtcs-projects   # only needed on a fresh clone
 vercel dev --listen 3000
-PUBLIC_CHAT_API=http://localhost:3000/api/chat npx astro dev --background
+PUBLIC_CHAT_API=http://localhost:3000/api/chat PUBLIC_REQUEST_API=http://localhost:3000/api/request npx astro dev --background
 ```
 
-`vercel dev` refreshes the AI Gateway token by itself. Run `npm run check` in `chat-api/` to type-check the function. Setting `PUBLIC_CHAT_API=` (empty) hides the chat section locally.
+`vercel dev` refreshes the AI Gateway token by itself. Run `npm run check` in `chat-api/` to type-check the function. Setting `PUBLIC_CHAT_API=` (empty) hides the chat section locally. Setting `PUBLIC_REQUEST_API=` (empty) hides the request form.
 
 ## Configuration
 
@@ -126,6 +160,8 @@ PUBLIC_CHAT_API=http://localhost:3000/api/chat npx astro dev --background
 | Model | `CHAT_MODEL` environment variable on the Vercel project | `google/gemini-2.5-flash-lite` |
 | Allowed origins | `ALLOWED_ORIGINS` environment variable, comma-separated | `https://adtc.github.io,http://localhost:4321` |
 | Endpoint the site calls | `chatApi` in `src/site.ts`, or `PUBLIC_CHAT_API` at build time | `https://adtc-resume-chat.vercel.app/api/chat` |
+| Request endpoint the site calls | `requestApi` in `src/site.ts`, or `PUBLIC_REQUEST_API` at build time | `https://adtc-resume-chat.vercel.app/api/request` |
+| Request email | `RESEND_API_KEY`, `REQUEST_INBOX` and optional `REQUEST_FROM` on the Vercel project | Sender defaults to `onboarding@resend.dev` |
 | Heading, suggestions and notes | `src/components/Ask.astro` | |
 | Assistant rules | `chat-api/lib/instructions.ts` | |
 
@@ -147,7 +183,8 @@ The note under the prompt box says questions "aren't used for training". That ho
   - A message about credits or balance: the month's credit is used up until it refreshes.
 - **The browser console shows a CORS error.** The page's origin isn't in `ALLOWED_ORIGINS`.
 - **A request redirects to a Vercel login page.** It went to a per-deployment URL. Use `https://adtc-resume-chat.vercel.app` instead.
-- **HTTP 429.** Either the firewall rule or AI Gateway's free-tier rate limit kicked in. Wait a few minutes.
+- **HTTP 429.** Either the firewall rule or AI Gateway's free-tier rate limit kicked in. Wait a few minutes. The same firewall rule covers work requests.
+- **The request form says it didn't send.** The function logs `Request email is not configured` when `RESEND_API_KEY` or `REQUEST_INBOX` is missing, and `Request email error:` with a status code when Resend refuses the message. The log does not include the note, name or address.
 
 ## Turning it off
 
