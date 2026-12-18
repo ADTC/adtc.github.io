@@ -803,8 +803,10 @@ svg {
 }
 
 .about-more,
-.read-more {
+.read-more,
+.offer-more {
   display: block;
+  width: fit-content;
   margin: 1.15rem auto 0;
   padding: 0.35rem 0.9rem;
   border: 1px solid var(--line-strong);
@@ -815,6 +817,7 @@ svg {
   font-size: 0.8125rem;
   font-weight: 500;
   position: relative;
+  text-decoration: none;
   cursor: pointer;
   transition:
     border-color 0.15s ease,
@@ -826,7 +829,9 @@ svg {
 .about-more:hover,
 .about-more:focus-visible,
 .read-more:hover,
-.read-more:focus-visible {
+.read-more:focus-visible,
+.offer-more:hover,
+.offer-more:focus-visible {
   z-index: 1;
   border-color: var(--accent);
   color: var(--accent-strong);
@@ -1362,13 +1367,11 @@ a.work-nav:hover,
   .about-more:hover,
   .about-more:focus-visible,
   .read-more:hover,
-  .read-more:focus-visible {
+  .read-more:focus-visible,
+  .offer-more:hover,
+  .offer-more:focus-visible {
     transform: none;
   }
-}
-
-.offer-more {
-  margin-top: 1.25rem;
 }
 
 @media (min-width: 40rem) {
