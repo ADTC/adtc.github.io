@@ -35,7 +35,7 @@ const usd = new Intl.NumberFormat("en-US", {
 export const formatPriceRange = (price: OfferPrice) => `${usd.format(price.low)}–${usd.format(price.high)}`;
 
 export const formatPrice = (price: OfferPrice) =>
-  price.note ? `${formatPriceRange(price)}, ${price.note}` : formatPriceRange(price);
+  price.note ? `${formatPriceRange(price)} ${price.note}` : formatPriceRange(price);
 
 export const offers = [
   {
