@@ -595,7 +595,7 @@ svg {
     height: 100vh;
     height: 100dvh;
     overflow-y: auto;
-    padding-block: 4.5rem 2rem;
+    padding: 4.5rem 0.75rem 2rem;
     scroll-behavior: smooth;
     scrollbar-width: thin;
   }
@@ -717,6 +717,12 @@ svg {
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: 1.25rem;
+}
+
+.links li:hover,
+.links li:focus-within {
+  position: relative;
+  z-index: 1;
 }
 
 .links a {
