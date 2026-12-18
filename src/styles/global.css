@@ -807,7 +807,6 @@ svg {
 .offer-more {
   display: block;
   width: fit-content;
-  margin: 1.15rem auto 0;
   padding: 0.35rem 0.9rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
@@ -824,6 +823,16 @@ svg {
     color 0.15s ease,
     transform 0.15s ease,
     box-shadow 0.15s ease;
+}
+
+.about-more,
+.read-more {
+  margin: -1.4lh 0 0 auto;
+  background: var(--bg);
+}
+
+.offer-more {
+  margin: 0.85rem auto 0;
 }
 
 .about-more:hover,
@@ -845,12 +854,11 @@ svg {
     overflow: hidden;
   }
 
-  .js [data-clamp="2"] {
-    max-height: calc(0.75rem + 2lh);
-    overflow: hidden;
+  .js .project-detail[data-clamp="1"] {
+    max-height: calc(0.75rem + 1lh);
   }
 
-  .js [data-clamp="2"]:not(.is-open) > * + * {
+  .js .project-detail[data-clamp="1"]:not(.is-open) > * + * {
     margin-top: 0;
   }
 

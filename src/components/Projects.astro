@@ -27,7 +27,7 @@ const { projects } = Astro.props;
             </p>
           )}
           {(project.description.length > 0 || project.bullets.length > 0) && (
-            <div class="project-detail" data-clamp="2">
+            <div class="project-detail" data-clamp="1">
               {project.description.map((text) => (
                 <p class="project-description">
                   <Inline text={text} />
