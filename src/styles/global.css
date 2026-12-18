@@ -773,6 +773,33 @@ svg {
   line-height: 1.6;
 }
 
+.about.is-collapsed {
+  max-height: calc(1.1875rem * 1.6 * 3);
+  overflow: hidden;
+}
+
+.about-more {
+  display: block;
+  margin: 1.15rem auto 0;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.about-more:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
 /* Entries: a dates column, a timeline column and a body column */
 
 .role,
@@ -1567,6 +1594,15 @@ a.work-nav:hover,
 
   .about p + p {
     margin-top: 0.6rem;
+  }
+
+  .about.is-collapsed {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .about-more {
+    display: none;
   }
 
   .company + .company,

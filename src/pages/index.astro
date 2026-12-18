@@ -138,7 +138,7 @@ const jsonLd = {
 
     <main id="content" class="content">
       <Section id="about" title="About">
-        <div class="about">
+        <div class="about" id="about-summary">
           {
             resume.summary.map((text) => (
               <p>
@@ -147,6 +147,29 @@ const jsonLd = {
             ))
           }
         </div>
+        <script is:inline>
+          {
+            const about = document.getElementById("about-summary");
+            if (about) {
+              about.classList.add("is-collapsed");
+              if (about.scrollHeight > about.clientHeight + 1) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "about-more";
+                button.textContent = "Read more";
+                button.setAttribute("aria-controls", "about-summary");
+                button.setAttribute("aria-expanded", "false");
+                about.after(button);
+                button.addEventListener("click", () => {
+                  about.classList.remove("is-collapsed");
+                  button.remove();
+                });
+              } else {
+                about.classList.remove("is-collapsed");
+              }
+            }
+          }
+        </script>
       </Section>
 
       <Section id="work" title="Work">
