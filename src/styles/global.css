@@ -314,6 +314,7 @@ svg {
 }
 
 .ask-suggestions li {
+  position: relative;
   flex: none;
 }
 
@@ -331,13 +332,23 @@ svg {
   cursor: pointer;
   transition:
     border-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .ask-suggestions button:enabled:hover,
+.ask-suggestions button:enabled:focus-visible,
 .ask-reset:hover {
   border-color: var(--accent);
   color: var(--accent-strong);
+}
+
+.ask-suggestions button:enabled:hover,
+.ask-suggestions button:enabled:focus-visible {
+  z-index: 1;
+  transform: scale(1.03);
+  box-shadow: 0 0.7rem 1.6rem oklch(20% 0.02 262 / 0.18);
 }
 
 .ask-suggestions button:disabled {
@@ -715,22 +726,29 @@ svg {
   padding: 0.35rem 0.8rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
+  position: relative;
   color: var(--text);
   font-size: 0.8125rem;
   font-weight: 500;
   text-decoration: none;
   transition:
     border-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .links a:has(svg) {
   padding-right: 0.5rem;
 }
 
-.links a:hover {
+.links a:hover,
+.links a:focus-visible {
+  z-index: 1;
   border-color: var(--accent);
   color: var(--accent-strong);
+  transform: scale(1.03);
+  box-shadow: 0 0.7rem 1.6rem oklch(20% 0.02 262 / 0.18);
 }
 
 .links svg {
@@ -790,16 +808,24 @@ svg {
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
+  position: relative;
   cursor: pointer;
   transition:
     border-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .about-more:hover,
-.read-more:hover {
+.about-more:focus-visible,
+.read-more:hover,
+.read-more:focus-visible {
+  z-index: 1;
   border-color: var(--accent);
   color: var(--accent-strong);
+  transform: scale(1.03);
+  box-shadow: 0 0.7rem 1.6rem oklch(20% 0.02 262 / 0.18);
 }
 
 @media screen {
@@ -1322,7 +1348,15 @@ a.work-nav:hover,
 
 @media (prefers-reduced-motion: reduce) {
   .offer-card:hover,
-  .offer-card:focus-visible {
+  .offer-card:focus-visible,
+  .ask-suggestions button:enabled:hover,
+  .ask-suggestions button:enabled:focus-visible,
+  .links a:hover,
+  .links a:focus-visible,
+  .about-more:hover,
+  .about-more:focus-visible,
+  .read-more:hover,
+  .read-more:focus-visible {
     transform: none;
   }
 }
