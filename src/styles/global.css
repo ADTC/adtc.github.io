@@ -1257,6 +1257,14 @@ a.work-nav:hover,
   padding: clamp(2.5rem, 6vw, 4.5rem) var(--pad) 4.5rem;
 }
 
+@media (min-width: 64rem) {
+  .work-bar-inner,
+  .work-main {
+    width: min(84rem, 100%);
+    padding-inline: 3rem;
+  }
+}
+
 .work-title {
   color: var(--accent);
   font-family: var(--font-serif);
@@ -1389,6 +1397,7 @@ a.work-nav:hover,
 }
 
 .request {
+  max-width: 36rem;
   margin-top: clamp(3rem, 8vw, 5rem);
   padding-top: clamp(2rem, 5vw, 3rem);
   border-top: 1px solid var(--line);
