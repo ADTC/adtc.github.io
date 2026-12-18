@@ -3,6 +3,7 @@ import type { Company } from "../lib/resume-types";
 import Bullets from "./Bullets.astro";
 import DateRange from "./DateRange.astro";
 import Inline from "./Inline.astro";
+import ReadMore from "./ReadMore.astro";
 
 interface Props {
   companies: Company[];
@@ -32,7 +33,7 @@ const { companies } = Astro.props;
                     <Inline text={text} />
                   </p>
                 ))}
-                <Bullets items={role.bullets} />
+                <Bullets items={role.bullets} clamp={1} />
                 {role.notes.map((text) => (
                   <p class="note">
                     <Inline text={text} />
@@ -46,3 +47,4 @@ const { companies } = Astro.props;
     ))
   }
 </ol>
+<ReadMore />

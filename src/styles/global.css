@@ -778,7 +778,8 @@ svg {
   overflow: hidden;
 }
 
-.about-more {
+.about-more,
+.read-more {
   display: block;
   margin: 1.15rem auto 0;
   padding: 0.35rem 0.9rem;
@@ -795,9 +796,31 @@ svg {
     color 0.15s ease;
 }
 
-.about-more:hover {
+.about-more:hover,
+.read-more:hover {
   border-color: var(--accent);
   color: var(--accent-strong);
+}
+
+@media screen {
+  .js [data-clamp="1"] {
+    max-height: 1lh;
+    overflow: hidden;
+  }
+
+  .js [data-clamp="2"] {
+    max-height: calc(0.75rem + 2lh);
+    overflow: hidden;
+  }
+
+  .js [data-clamp="2"]:not(.is-open) > * + * {
+    margin-top: 0;
+  }
+
+  .js [data-clamp].is-open {
+    max-height: none;
+    overflow: visible;
+  }
 }
 
 /* Entries: a dates column, a timeline column and a body column */
@@ -1601,7 +1624,8 @@ a.work-nav:hover,
     overflow: visible;
   }
 
-  .about-more {
+  .about-more,
+  .read-more {
     display: none;
   }
 

@@ -3,14 +3,15 @@ import Inline from "./Inline.astro";
 
 interface Props {
   items: string[];
+  clamp?: number;
 }
 
-const { items } = Astro.props;
+const { items, clamp } = Astro.props;
 ---
 
 {
   items.length > 0 && (
-    <ul class="bullets">
+    <ul class="bullets" {...(clamp ? { "data-clamp": clamp } : {})}>
       {items.map((item) => (
         <li>
           <Inline text={item} />

@@ -3,6 +3,7 @@ import type { Project } from "../lib/resume-types";
 import Bullets from "./Bullets.astro";
 import DateRange from "./DateRange.astro";
 import Inline from "./Inline.astro";
+import ReadMore from "./ReadMore.astro";
 
 interface Props {
   projects: Project[];
@@ -25,12 +26,16 @@ const { projects } = Astro.props;
               {project.association.org} · {project.association.role}
             </p>
           )}
-          {project.description.map((text) => (
-            <p class="project-description">
-              <Inline text={text} />
-            </p>
-          ))}
-          <Bullets items={project.bullets} />
+          {(project.description.length > 0 || project.bullets.length > 0) && (
+            <div class="project-detail" data-clamp="2">
+              {project.description.map((text) => (
+                <p class="project-description">
+                  <Inline text={text} />
+                </p>
+              ))}
+              <Bullets items={project.bullets} />
+            </div>
+          )}
           {project.notes.map((text) => (
             <p class="note">
               <Inline text={text} />
@@ -48,3 +53,4 @@ const { projects } = Astro.props;
     ))
   }
 </ol>
+<ReadMore />

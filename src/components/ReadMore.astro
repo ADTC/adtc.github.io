@@ -1,0 +1,21 @@
+<script is:inline>
+  for (const block of document.querySelectorAll("[data-clamp]:not([data-read-more])")) {
+    block.dataset.readMore = "1";
+    if (block.scrollHeight <= block.clientHeight + 2) {
+      block.classList.add("is-open");
+      continue;
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "read-more";
+    button.textContent = "Read more";
+    if (!block.id) block.id = "more-" + document.querySelectorAll("[data-read-more]").length;
+    button.setAttribute("aria-controls", block.id);
+    button.setAttribute("aria-expanded", "false");
+    block.after(button);
+    button.addEventListener("click", () => {
+      block.classList.add("is-open");
+      button.remove();
+    });
+  }
+</script>

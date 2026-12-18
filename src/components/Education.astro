@@ -2,6 +2,7 @@
 import type { Education } from "../lib/resume-types";
 import Bullets from "./Bullets.astro";
 import DateRange from "./DateRange.astro";
+import ReadMore from "./ReadMore.astro";
 
 interface Props {
   schools: Education[];
@@ -20,9 +21,10 @@ const { schools } = Astro.props;
         <div class="entry-body">
           <h3 class="school-name">{school.school}</h3>
           <p class="meta">{school.credential}</p>
-          <Bullets items={school.bullets} />
+          <Bullets items={school.bullets} clamp={1} />
         </div>
       </li>
     ))
   }
 </ol>
+<ReadMore />
