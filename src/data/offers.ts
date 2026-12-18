@@ -54,6 +54,7 @@ export const offers = [
       "Adding an MCP server or ChatGPT/Claude app connector to an existing SaaS product, with OAuth account linking.",
     details: [],
     price: { low: 6000, high: 12000 },
+    featured: true,
   },
   {
     slug: "headless-cms",
@@ -62,6 +63,7 @@ export const offers = [
       "Moving WordPress or a legacy CMS to Sanity or Hygraph with Next.js or Astro, including SEO-safe redirects and editor training.",
     details: [],
     price: { low: 8000, high: 20000, note: "depending on page count and content types" },
+    featured: true,
   },
   {
     slug: "shopify-upgrade",

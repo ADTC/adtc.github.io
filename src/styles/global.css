@@ -1209,6 +1209,16 @@ a.work-nav:hover,
   margin-top: 2rem;
 }
 
+.offer-grid > li {
+  position: relative;
+  z-index: 0;
+}
+
+.offer-grid > li:hover,
+.offer-grid > li:focus-within {
+  z-index: 1;
+}
+
 .offer-teaser .offer-grid {
   margin-top: 0;
 }
@@ -1223,11 +1233,18 @@ a.work-nav:hover,
   border-radius: 1rem;
   background: var(--surface);
   text-decoration: none;
-  transition: border-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.offer-card:hover {
+.offer-card:hover,
+.offer-card:focus-visible {
+  z-index: 1;
   border-color: var(--accent);
+  transform: scale(1.03);
+  box-shadow: 0 0.7rem 1.6rem oklch(20% 0.02 262 / 0.18);
 }
 
 .offer-card :is(h2, h3) {
@@ -1241,10 +1258,23 @@ a.work-nav:hover,
   color: var(--text);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+  transition: color 0.15s ease;
 }
 
-.offer-card p:last-child {
+.offer-card:hover .offer-card-price,
+.offer-card:focus-visible .offer-card-price {
+  color: var(--accent-strong);
+}
+
+.offer-card p:last-child:not(.offer-card-price) {
   margin-top: 0.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-card:hover,
+  .offer-card:focus-visible {
+    transform: none;
+  }
 }
 
 .offer-more {
